@@ -135,3 +135,14 @@ Conferir decisão + Atualizar grade em 1 Code no W03.
    contrato/credenciais de SSP ou player.
 6. **Originais intactos:** nenhum workflow original foi alterado, desativado ou
    excluído; o Fluxo Único (`oGz9mlPH1JwFGhtE`) continua ativo como estava.
+
+---
+
+## Atualização 2026-12-10 — gestão de planilhas pelo chat + regra de escopo
+
+A pedido do Ivan, o W01 ganhou duas mudanças, aplicadas e testadas no mesmo dia (detalhes em `workflows/BUILD-NOTES.md`):
+
+1. **Gestão de planilhas pelo chat.** A IRIS agora edita, exclui e inclui informações nas planilhas quando pedida pelo chat. Foram criadas 4 ferramentas no W01 (Buscar na planilha; Incluir ou editar peça; Incluir ou editar marca; Excluir linha, sempre após confirmação com SIM) e um desvio para que respostas de planilha (prefixo "PLANILHA:") não entrem no rascunho de briefing. W01 passou de 12 para 17 nós funcionais; o Lean total passou de 30 para 35. Publicado como versão 2c24fe24. Teste end-to-end com registros de teste (marca TESTE GESTAO e peça TESTE-001): incluir, editar e excluir funcionaram nas duas abas, a exclusão exigiu confirmação, e a edição de peça preservou os campos que a ferramenta não gerencia (clima e temperatura). Nenhum dado real foi alterado.
+2. **Regra de escopo da IRIS.** Após o Ivan mostrar que a IRIS ensinou uma receita de arroz no chat, o prompt ganhou a seção ESCOPO: a IRIS só atende assuntos do CONTEXT.AI e recusa qualquer outro pedido em uma frase, sem ensinar ou explicar o assunto. Publicado como versão cebec709. Teste no chat: "quero uma receita de arroz" foi recusado; "quero fazer uma campanha para a AUREON" prosseguiu com o briefing normalmente.
+
+W02 e W03 não foram alterados nessas duas mudanças. O link do chat de teste continua o mesmo: https://ivanpmattos.app.n8n.cloud/webhook/ed722a9c-1521-41da-bf3f-b0330dea3f07/chat
