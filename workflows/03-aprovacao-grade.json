@@ -1,0 +1,334 @@
+{
+ "name": "CONTEXT.AI 2.0 — W03 Aprovação e Grade Contextual",
+ "nodes": [
+  {
+   "parameters": {},
+   "name": "[W03] Iniciar aprovação",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "typeVersion": 1,
+   "position": [
+    240,
+    400
+   ],
+   "id": "bbabad6d-6927-4274-8f55-a83b1c9408b1"
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "1SvPX9rqbM103E5Qkw8x4BW4mlaD6od_dT9bU4cTjWTU"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Grade Contextual"
+    },
+    "options": {}
+   },
+   "name": "[W03] Ler fila",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    496,
+    400
+   ],
+   "id": "d00377f9-7bad-481d-a689-f50946bba4d4",
+   "alwaysOutputData": true,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "4TIIJF0B7zuVWzzG",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "// Seleciona a próxima peça elegível da Grade Contextual.\n// SEM trava global: peças EM_APROVACAO_EMAIL apenas são ignoradas, não bloqueiam as demais.\nconst briefingId = $('[W03] Iniciar aprovação').first().json.briefing_id;\nlet rows = $input.all().map(i => i.json);\nif (briefingId) rows = rows.filter(r => !r.briefing_id || r.briefing_id === briefingId);\nconst eligible = rows.filter(r =>\n  r.id && r.texto && r.revisao_tecnica === 'APTA' && r.decisao === 'PENDENTE' &&\n  Date.parse(r.fim) > Date.now()\n);\neligible.sort((a, b) => Date.parse(a.inicio) - Date.parse(b.inicio) || String(a.id).localeCompare(String(b.id)));\nif (!eligible.length) return []; // nenhuma peça pendente: fim sem erro\nreturn [{ json: { ...eligible[0], decisao: 'EM_APROVACAO_EMAIL', destinatario: 'i.pm.ivan2@gmail.com, nunes.jess.f@gmail.com, siadsant@gmail.com' } }];"
+   },
+   "name": "[W03] Selecionar próxima peça",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    752,
+    400
+   ],
+   "id": "6ece6a81-6606-4508-9649-05e6222e5e5f"
+  },
+  {
+   "parameters": {
+    "operation": "update",
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "1SvPX9rqbM103E5Qkw8x4BW4mlaD6od_dT9bU4cTjWTU"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Grade Contextual"
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "matchingColumns": [
+      "id"
+     ],
+     "value": {
+      "id": "={{ $json.id }}",
+      "decisao": "={{ $json.decisao }}"
+     },
+     "schema": [
+      {
+       "id": "id",
+       "displayName": "id",
+       "type": "string",
+       "display": true,
+       "canBeUsedToMatch": true,
+       "required": false
+      },
+      {
+       "id": "decisao",
+       "displayName": "decisao",
+       "type": "string",
+       "display": true,
+       "canBeUsedToMatch": true,
+       "required": false
+      }
+     ]
+    },
+    "options": {
+     "cellFormat": "RAW"
+    }
+   },
+   "name": "[W03] Marcar aguardando resposta",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    1008,
+    400
+   ],
+   "id": "34897500-bf81-40bd-b493-4993ef27098e",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "4TIIJF0B7zuVWzzG",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "operation": "sendAndWait",
+    "sendTo": "i.pm.ivan2@gmail.com",
+    "subject": "={{ 'CONTEXT.AI | Aprovação da peça ' + $('[W03] Selecionar próxima peça').first().json.id }}",
+    "message": "={{ (() => { const r = $('[W03] Selecionar próxima peça').first().json; const e = v => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); return '<p>Revise a peça DOOH abaixo e registre sua decisão pelos botões deste e-mail.</p><p><b>Campanha</b> ' + e(r.campanha) + '<br><b>Painel</b> ' + e(r.painel) + ' · ' + e(r.ambiente) + '<br><b>Horário</b> ' + e(r.inicio) + ' → ' + e(r.fim) + '<br><b>Clima</b> ' + e(r.clima) + '</p><blockquote>' + e(r.texto) + '</blockquote><p>A aprovação permite a seleção para a grade. A peça não será publicada automaticamente.</p>'; })() }}",
+    "approvalOptions": {
+     "values": {
+      "approvalType": "double"
+     }
+    },
+    "options": {}
+   },
+   "name": "[W03] Enviar e aguardar decisão",
+   "type": "n8n-nodes-base.gmail",
+   "typeVersion": 2.2,
+   "position": [
+    1264,
+    400
+   ],
+   "id": "84a3d827-ba24-4ebd-8cd1-d9d8adcb2eca",
+   "webhookId": "cc682135-31bd-48e5-8cdf-0cd7950605c2",
+   "credentials": {
+    "gmailOAuth2": {
+     "id": "KRbgb3qVgoFRVnbR",
+     "name": "Gmail account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "// Fusão: resultado da decisão + atualização da grade (preserva todos os campos da peça).\nconst original = $('[W03] Selecionar próxima peça').first().json;\nconst approved = $('[W03] Enviar e aguardar decisão').first().json.data?.approved;\nif (typeof approved !== 'boolean') {\n  throw new Error('Resposta de aprovação inválida: o e-mail não retornou uma decisão (aprovado/rejeitado). Peça ' + original.id + ' permanece EM_APROVACAO_EMAIL; reenvie a aprovação.');\n}\nconst valid = v => typeof v === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?(Z|[+-]\\d{2}:\\d{2})$/.test(v) && Number.isFinite(Date.parse(v));\nconst janelaValida = valid(original.inicio) && valid(original.fim) && Date.parse(original.inicio) < Date.parse(original.fim);\nconst decisao = approved ? 'APROVADO' : 'REPROVADO';\n// Regra de ouro: só APROVADO + janela válida + fim futuro entra na grade ativa.\nconst status = approved\n  ? (janelaValida && Date.parse(original.fim) > Date.now() ? 'ATIVO' : 'SUSPENSO')\n  : 'REPROVADO';\nreturn [{ json: {\n  ...original, // preserva texto, painel, inicio, fim, contexto, campanha, ambiente etc.\n  decisao,\n  aprovador: original.destinatario,\n  aprovado_em: approved ? $now.setZone('America/Sao_Paulo').toISO({ suppressMilliseconds: true }) : '',\n  status,\n  motivo_status: status === 'SUSPENSO' ? 'Aprovado, mas janela de veiculação inválida ou vencida; fora da grade ativa.' : ''\n} }];"
+   },
+   "name": "[W03] Preparar resultado e atualizar grade",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1520,
+    400
+   ],
+   "id": "2fcc16a8-7c59-41b0-a78c-de2c14bf2618"
+  },
+  {
+   "parameters": {
+    "operation": "update",
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "1SvPX9rqbM103E5Qkw8x4BW4mlaD6od_dT9bU4cTjWTU"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Grade Contextual"
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "matchingColumns": [
+      "id"
+     ],
+     "value": {
+      "id": "={{ $json.id }}",
+      "decisao": "={{ $json.decisao }}",
+      "aprovador": "={{ $json.aprovador }}",
+      "aprovado_em": "={{ $json.aprovado_em }}",
+      "status": "={{ $json.status }}"
+     },
+     "schema": [
+      {
+       "id": "id",
+       "displayName": "id",
+       "type": "string",
+       "display": true,
+       "canBeUsedToMatch": true,
+       "required": false
+      },
+      {
+       "id": "decisao",
+       "displayName": "decisao",
+       "type": "string",
+       "display": true,
+       "canBeUsedToMatch": true,
+       "required": false
+      },
+      {
+       "id": "aprovador",
+       "displayName": "aprovador",
+       "type": "string",
+       "display": true,
+       "canBeUsedToMatch": true,
+       "required": false
+      },
+      {
+       "id": "aprovado_em",
+       "displayName": "aprovado_em",
+       "type": "string",
+       "display": true,
+       "canBeUsedToMatch": true,
+       "required": false
+      },
+      {
+       "id": "status",
+       "displayName": "status",
+       "type": "string",
+       "display": true,
+       "canBeUsedToMatch": true,
+       "required": false
+      }
+     ]
+    },
+    "options": {
+     "cellFormat": "RAW"
+    }
+   },
+   "name": "[W03] Registrar decisão e grade",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    1776,
+    400
+   ],
+   "id": "fbfbc9d4-3abb-453b-b0bd-6063610ff8d7",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "4TIIJF0B7zuVWzzG",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "content": "# W03 — Aprovação e Grade Contextual\n\n1 peça por execução (sendAndWait suspende até a resposta do e-mail). Fonte única: aba **Grade Contextual**. Regra de ouro: só `APTA` + `APROVADO` + janela válida vira `ATIVO`. Sem trava global — peças `EM_APROVACAO_EMAIL` são apenas ignoradas na seleção."
+   },
+   "name": "Sticky Note — W03",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    240,
+    80
+   ],
+   "id": "e091c78a-fc27-403d-a831-3683a7df3502"
+  }
+ ],
+ "connections": {
+  "[W03] Iniciar aprovação": {
+   "main": [
+    [
+     {
+      "node": "[W03] Ler fila",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "[W03] Ler fila": {
+   "main": [
+    [
+     {
+      "node": "[W03] Selecionar próxima peça",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "[W03] Selecionar próxima peça": {
+   "main": [
+    [
+     {
+      "node": "[W03] Marcar aguardando resposta",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "[W03] Marcar aguardando resposta": {
+   "main": [
+    [
+     {
+      "node": "[W03] Enviar e aguardar decisão",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "[W03] Enviar e aguardar decisão": {
+   "main": [
+    [
+     {
+      "node": "[W03] Preparar resultado e atualizar grade",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "[W03] Preparar resultado e atualizar grade": {
+   "main": [
+    [
+     {
+      "node": "[W03] Registrar decisão e grade",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}
