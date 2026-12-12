@@ -1,0 +1,47 @@
+{
+  "name": "CONTEXT.AI 2.0 — W00 Monitor de Erros",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c8c36626-1bd9-4435-8864-f99bce3a9b31",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((item) => {\n  const data = item.json || {};\n  const workflow = data.workflow || {};\n  const execution = data.execution || {};\n  const error = execution.error || {};\n\n  return {\n    json: {\n      timestamp: new Date().toISOString(),\n      workflowName: workflow.name || null,\n      workflowId: workflow.id || null,\n      executionId: execution.id || null,\n      executionUrl: execution.url || null,\n      errorMessage: error.message || null,\n      lastNodeExecuted: execution.lastNodeExecuted || null,\n    },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "4ad64999-7678-4f10-b847-e022b8d27409",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

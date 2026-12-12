@@ -1,334 +1,1202 @@
 {
- "name": "CONTEXT.AI 2.0 — W03 Aprovação e Grade Contextual",
- "nodes": [
-  {
-   "parameters": {},
-   "name": "[W03] Iniciar aprovação",
-   "type": "n8n-nodes-base.executeWorkflowTrigger",
-   "typeVersion": 1,
-   "position": [
-    240,
-    400
-   ],
-   "id": "bbabad6d-6927-4274-8f55-a83b1c9408b1"
-  },
-  {
-   "parameters": {
-    "documentId": {
-     "__rl": true,
-     "mode": "id",
-     "value": "1SvPX9rqbM103E5Qkw8x4BW4mlaD6od_dT9bU4cTjWTU"
+  "name": "CONTEXT.AI 2.0 — W03 Aprovação e Grade Contextual",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "[W03] Iniciar aprovação",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1296,
+        -48
+      ],
+      "id": "0990ac07-6435-46a6-a44f-a3629c58d64d"
     },
-    "sheetName": {
-     "__rl": true,
-     "mode": "name",
-     "value": "Grade Contextual"
-    },
-    "options": {}
-   },
-   "name": "[W03] Ler fila",
-   "type": "n8n-nodes-base.googleSheets",
-   "typeVersion": 4.7,
-   "position": [
-    496,
-    400
-   ],
-   "id": "d00377f9-7bad-481d-a689-f50946bba4d4",
-   "alwaysOutputData": true,
-   "credentials": {
-    "googleSheetsOAuth2Api": {
-     "id": "4TIIJF0B7zuVWzzG",
-     "name": "Google Sheets account"
-    }
-   }
-  },
-  {
-   "parameters": {
-    "jsCode": "// Seleciona a próxima peça elegível da Grade Contextual.\n// SEM trava global: peças EM_APROVACAO_EMAIL apenas são ignoradas, não bloqueiam as demais.\nconst briefingId = $('[W03] Iniciar aprovação').first().json.briefing_id;\nlet rows = $input.all().map(i => i.json);\nif (briefingId) rows = rows.filter(r => !r.briefing_id || r.briefing_id === briefingId);\nconst eligible = rows.filter(r =>\n  r.id && r.texto && r.revisao_tecnica === 'APTA' && r.decisao === 'PENDENTE' &&\n  Date.parse(r.fim) > Date.now()\n);\neligible.sort((a, b) => Date.parse(a.inicio) - Date.parse(b.inicio) || String(a.id).localeCompare(String(b.id)));\nif (!eligible.length) return []; // nenhuma peça pendente: fim sem erro\nreturn [{ json: { ...eligible[0], decisao: 'EM_APROVACAO_EMAIL', destinatario: 'i.pm.ivan2@gmail.com, nunes.jess.f@gmail.com, siadsant@gmail.com' } }];"
-   },
-   "name": "[W03] Selecionar próxima peça",
-   "type": "n8n-nodes-base.code",
-   "typeVersion": 2,
-   "position": [
-    752,
-    400
-   ],
-   "id": "6ece6a81-6606-4508-9649-05e6222e5e5f"
-  },
-  {
-   "parameters": {
-    "operation": "update",
-    "documentId": {
-     "__rl": true,
-     "mode": "id",
-     "value": "1SvPX9rqbM103E5Qkw8x4BW4mlaD6od_dT9bU4cTjWTU"
-    },
-    "sheetName": {
-     "__rl": true,
-     "mode": "name",
-     "value": "Grade Contextual"
-    },
-    "columns": {
-     "mappingMode": "defineBelow",
-     "matchingColumns": [
-      "id"
-     ],
-     "value": {
-      "id": "={{ $json.id }}",
-      "decisao": "={{ $json.decisao }}"
-     },
-     "schema": [
-      {
-       "id": "id",
-       "displayName": "id",
-       "type": "string",
-       "display": true,
-       "canBeUsedToMatch": true,
-       "required": false
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ID_PLANILHA"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Grade Contextual"
+        },
+        "options": {}
       },
-      {
-       "id": "decisao",
-       "displayName": "decisao",
-       "type": "string",
-       "display": true,
-       "canBeUsedToMatch": true,
-       "required": false
-      }
-     ]
+      "name": "[W03] Ler fila",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        112,
+        -48
+      ],
+      "id": "f2949e26-6930-4421-8ec2-82b46a9af828",
+      "alwaysOutputData": true,
+      "executeOnce": true
     },
-    "options": {
-     "cellFormat": "RAW"
-    }
-   },
-   "name": "[W03] Marcar aguardando resposta",
-   "type": "n8n-nodes-base.googleSheets",
-   "typeVersion": 4.7,
-   "position": [
-    1008,
-    400
-   ],
-   "id": "34897500-bf81-40bd-b493-4993ef27098e",
-   "credentials": {
-    "googleSheetsOAuth2Api": {
-     "id": "4TIIJF0B7zuVWzzG",
-     "name": "Google Sheets account"
-    }
-   }
-  },
-  {
-   "parameters": {
-    "operation": "sendAndWait",
-    "sendTo": "i.pm.ivan2@gmail.com",
-    "subject": "={{ 'CONTEXT.AI | Aprovação da peça ' + $('[W03] Selecionar próxima peça').first().json.id }}",
-    "message": "={{ (() => { const r = $('[W03] Selecionar próxima peça').first().json; const e = v => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); return '<p>Revise a peça DOOH abaixo e registre sua decisão pelos botões deste e-mail.</p><p><b>Campanha</b> ' + e(r.campanha) + '<br><b>Painel</b> ' + e(r.painel) + ' · ' + e(r.ambiente) + '<br><b>Horário</b> ' + e(r.inicio) + ' → ' + e(r.fim) + '<br><b>Clima</b> ' + e(r.clima) + '</p><blockquote>' + e(r.texto) + '</blockquote><p>A aprovação permite a seleção para a grade. A peça não será publicada automaticamente.</p>'; })() }}",
-    "approvalOptions": {
-     "values": {
-      "approvalType": "double"
-     }
-    },
-    "options": {}
-   },
-   "name": "[W03] Enviar e aguardar decisão",
-   "type": "n8n-nodes-base.gmail",
-   "typeVersion": 2.2,
-   "position": [
-    1264,
-    400
-   ],
-   "id": "84a3d827-ba24-4ebd-8cd1-d9d8adcb2eca",
-   "webhookId": "cc682135-31bd-48e5-8cdf-0cd7950605c2",
-   "credentials": {
-    "gmailOAuth2": {
-     "id": "KRbgb3qVgoFRVnbR",
-     "name": "Gmail account"
-    }
-   }
-  },
-  {
-   "parameters": {
-    "jsCode": "// Fusão: resultado da decisão + atualização da grade (preserva todos os campos da peça).\nconst original = $('[W03] Selecionar próxima peça').first().json;\nconst approved = $('[W03] Enviar e aguardar decisão').first().json.data?.approved;\nif (typeof approved !== 'boolean') {\n  throw new Error('Resposta de aprovação inválida: o e-mail não retornou uma decisão (aprovado/rejeitado). Peça ' + original.id + ' permanece EM_APROVACAO_EMAIL; reenvie a aprovação.');\n}\nconst valid = v => typeof v === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?(Z|[+-]\\d{2}:\\d{2})$/.test(v) && Number.isFinite(Date.parse(v));\nconst janelaValida = valid(original.inicio) && valid(original.fim) && Date.parse(original.inicio) < Date.parse(original.fim);\nconst decisao = approved ? 'APROVADO' : 'REPROVADO';\n// Regra de ouro: só APROVADO + janela válida + fim futuro entra na grade ativa.\nconst status = approved\n  ? (janelaValida && Date.parse(original.fim) > Date.now() ? 'ATIVO' : 'SUSPENSO')\n  : 'REPROVADO';\nreturn [{ json: {\n  ...original, // preserva texto, painel, inicio, fim, contexto, campanha, ambiente etc.\n  decisao,\n  aprovador: original.destinatario,\n  aprovado_em: approved ? $now.setZone('America/Sao_Paulo').toISO({ suppressMilliseconds: true }) : '',\n  status,\n  motivo_status: status === 'SUSPENSO' ? 'Aprovado, mas janela de veiculação inválida ou vencida; fora da grade ativa.' : ''\n} }];"
-   },
-   "name": "[W03] Preparar resultado e atualizar grade",
-   "type": "n8n-nodes-base.code",
-   "typeVersion": 2,
-   "position": [
-    1520,
-    400
-   ],
-   "id": "2fcc16a8-7c59-41b0-a78c-de2c14bf2618"
-  },
-  {
-   "parameters": {
-    "operation": "update",
-    "documentId": {
-     "__rl": true,
-     "mode": "id",
-     "value": "1SvPX9rqbM103E5Qkw8x4BW4mlaD6od_dT9bU4cTjWTU"
-    },
-    "sheetName": {
-     "__rl": true,
-     "mode": "name",
-     "value": "Grade Contextual"
-    },
-    "columns": {
-     "mappingMode": "defineBelow",
-     "matchingColumns": [
-      "id"
-     ],
-     "value": {
-      "id": "={{ $json.id }}",
-      "decisao": "={{ $json.decisao }}",
-      "aprovador": "={{ $json.aprovador }}",
-      "aprovado_em": "={{ $json.aprovado_em }}",
-      "status": "={{ $json.status }}"
-     },
-     "schema": [
-      {
-       "id": "id",
-       "displayName": "id",
-       "type": "string",
-       "display": true,
-       "canBeUsedToMatch": true,
-       "required": false
+    {
+      "parameters": {
+        "jsCode": "const selecionar=function(rows,id,now){const eligibleCampaign=r=>/^B-\\d+$/.test(r.briefing_id)&&+r.briefing_id.slice(2)>=564&&/-V\\d+$/.test(r.id);\nconst blocked=new Set(rows.filter(r=>['TESTE','AVALIACAO'].includes(r.status)||r.decisao==='AVALIACAO'||/teste interno|sem envio/i.test(r.campanha)).map(r=>r.briefing_id));\nlet live=rows.filter(r=>eligibleCampaign(r)&&!blocked.has(r.briefing_id)&&(!id||r.briefing_id===id)&&Date.parse(r.fim)>now&&r.revisao_tecnica==='APTA');\nconst good=live.filter(r=>r.texto&&['PENDENTE','RESERVA'].includes(r.decisao)&&r.status==='PLANEJADO'&&r.clima_fonte==='open-meteo'&&r.clima!=='PENDENTE'&&r.clima!=='SEM PREVISÃO'&&Number(r.palavras)<=Number(r.max_palavras)&&Number(r.leitura_s)<=Number(r.duracao_s));good.sort((a,b)=>Date.parse(a.inicio)-Date.parse(b.inicio)||String(a.id).localeCompare(String(b.id)));\nif(!good.length)return {sem_envio:true,briefing_id:id,output:'Sem novas versões elegíveis para envio.'};const lote=good[0].briefing_id;const versoes=good.filter(r=>r.briefing_id===lote).map(r=>({...r,decisao:'EM_APROVACAO_EMAIL'}));return {...versoes[0],versoes}};\nlet id='';if($('[W03] Identificar lote').isExecuted)id=$('[W03] Identificar lote').first().json.lote;\nreturn [{json:selecionar($input.all().map(i=>i.json),id,Date.now())}];"
       },
-      {
-       "id": "decisao",
-       "displayName": "decisao",
-       "type": "string",
-       "display": true,
-       "canBeUsedToMatch": true,
-       "required": false
-      },
-      {
-       "id": "aprovador",
-       "displayName": "aprovador",
-       "type": "string",
-       "display": true,
-       "canBeUsedToMatch": true,
-       "required": false
-      },
-      {
-       "id": "aprovado_em",
-       "displayName": "aprovado_em",
-       "type": "string",
-       "display": true,
-       "canBeUsedToMatch": true,
-       "required": false
-      },
-      {
-       "id": "status",
-       "displayName": "status",
-       "type": "string",
-       "display": true,
-       "canBeUsedToMatch": true,
-       "required": false
-      }
-     ]
+      "name": "[W03] Selecionar próxima peça",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        368,
+        -48
+      ],
+      "id": "a3f7fc5e-1704-44d7-a679-838554598238"
     },
-    "options": {
-     "cellFormat": "RAW"
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ID_PLANILHA"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Grade Contextual"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "id"
+          ],
+          "value": {
+            "id": "={{ $json.id }}",
+            "decisao": "={{ $json.decisao }}"
+          },
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "type": "string",
+              "display": true,
+              "canBeUsedToMatch": true,
+              "required": false
+            },
+            {
+              "id": "decisao",
+              "displayName": "decisao",
+              "type": "string",
+              "display": true,
+              "canBeUsedToMatch": true,
+              "required": false
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "name": "[W03] Marcar aguardando resposta",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1568,
+        -48
+      ],
+      "id": "7abb53b7-40fd-4b00-a805-52b6d989f489"
+    },
+    {
+      "parameters": {
+        "content": "## IRIS • São Paulo\nA cada hora, conferir clima e horários do briefing. Reagendar reservas disponíveis sem mudar o painel. Agrupar peças por campanha e aprovador. Só a decisão humana libera a grade."
+      },
+      "name": "Sticky Note — W03",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1296,
+        -368
+      ],
+      "id": "b0bddc0a-3b2c-4e49-b261-645216be27d4"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Gera 1 item por aprovador: cada um recebe e-mail próprio com links personalizados.\n// O webhook W03b registra a decisão de quem clicar primeiro; as demais respostas não sobrescrevem.\nconst r = $('[W03] Selecionar próxima peça').first().json;\nconst aprovadores = ['aprovador1@example.invalid', 'aprovador2@example.invalid', 'aprovador3@example.invalid'];\nconst emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\nconst aprovadoresValidos = aprovadores\n  .map(email => String(email ?? '').trim())\n  .filter(email => emailRegex.test(email));\nconst base = 'https://' + 'n8n.example.invalid/webhook/w03b-decisao';\nconst e = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst items=$('[W03] Somente o primeiro envio').all().map(i=>i.json);\nif(!items.length||$input.all().length!==items.length||aprovadoresValidos.length!==3)throw Error('Conferir atualização da grade e aprovadores');\nreturn aprovadoresValidos.map(to=>{\nconst cards=items.map(p=>{\nconst btn=(decision,color,label)=>'<a style=\"display:inline-block;background:'+color+';padding:10px 16px;border-radius:6px;text-decoration:none;color:white\" href=\"'+base+'?peca='+encodeURIComponent(p.id)+'&amp;decisao='+decision+'&amp;aprovador='+encodeURIComponent(to)+'\">'+label+' '+e(p.id.split('-').pop())+'</a>';\nreturn '<div style=\"border-top:1px solid #ccd7de;padding:18px 0\"><b>'+e(p.ambiente)+' · '+e(p.painel)+' · '+e(p.clima)+'</b><br>'+'<b>'+e(p.inicio).slice(0,10).split('-').reverse().join('/')+' às '+e(p.inicio).slice(11,16)+'</b>'+' até '+e(p.fim).slice(11,16)+' (SP)<h3>'+e(p.headline)+'</h3><p>'+e(p.texto)+'</p><p>'+e(p.cta)+'</p><p style=\"font-size:12px;color:#526075\">'+e(p.id)+'</p>'+btn('APROVADO','#006957','Aprovar')+' &nbsp; '+btn('REJEITADO','#933246','Rejeitar')+'</div>'}).join('');\nreturn {json:{to,subject:'CONTEXT.AI | '+r.briefing_id+' | '+items.length+' '+(items.length===1?'versão para aprovação':'versões para aprovação'),html:'<div style=\"font:16px/1.5 Arial;color:#172940;max-width:620px;margin:auto\"><b>CONTEXT.AI · '+e(r.briefing_id)+'</b><h2>'+e(r.campanha)+'</h2><p>Confira a data e o horário de cada versão. Em caso de reagendamento, vale a data indicada acima do título. O código da peça mantém a data original. Decida cada versão separadamente. Vale a primeira decisão de cada peça. Volte a este e-mail para avaliar as demais.</p>'+cards+'<p>A aprovação permite a seleção na grade. A veiculação depende do horário e do clima.</p></div>'}}});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        -48
+      ],
+      "id": "f0778997-521a-41fe-9daf-ea1001f265e6",
+      "name": "[W03] Preparar envios de aprovação"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2016,
+        -48
+      ],
+      "id": "5fef4343-03ed-4570-9368-955396a02a83",
+      "name": "[W03] Enviar e-mail de aprovação",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Retorna o registro da peça enviada para aprovação por e-mail (UM item).\n// O Gmail Send devolve apenas os IDs de mensagem do Gmail; W02/W01 precisam\n// do registro da peça — por isso lemos a peça selecionada em\n// \"[W03] Selecionar próxima peça\", e NÃO os IDs do Gmail.\nconst peca = $('[W03] Selecionar próxima peça').first().json;\nif (!peca || !peca.id) return [];\n\nreturn [{ json: {\n  id: peca.id,\n  decisao: 'EM_APROVACAO_EMAIL',\n  campanha: peca.campanha ?? null,\n  painel: peca.painel ?? null,\n  ambiente: peca.ambiente ?? null,\n  inicio: peca.inicio ?? null,\n  fim: peca.fim ?? null,\n  briefing_id: peca.briefing_id ?? null,\n  aprovador: 'aprovador1@example.invalid, aprovador2@example.invalid, aprovador3@example.invalid'\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2736,
+        -48
+      ],
+      "id": "8404f482-3e41-4ac6-879b-2b604551824f",
+      "name": "[W03] Retornar peça enviada"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "3b1aebd9-4b39-4cf3-af3b-1a27cb325be2",
+              "leftValue": "={{ $json.sem_envio === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        592,
+        -48
+      ],
+      "name": "[W03] Sem peça elegível?",
+      "id": "de5153a8-5d87-4fb1-989c-7ae8e574ae92"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all();"
+      },
+      "name": "[W03] Informar pendência",
+      "position": [
+        848,
+        -256
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "1d329cb4-edfd-4715-a83b-8fdba3647530"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "triggerAtMinute": 5
+            }
+          ]
+        }
+      },
+      "name": "[W03] Revisar a cada hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1296,
+        512
+      ],
+      "id": "084044b3-1280-49a9-bc3e-bb33a1818260"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ID_PLANILHA"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Grade Contextual"
+        },
+        "options": {}
+      },
+      "name": "[W03] Ler janelas",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1056,
+        512
+      ],
+      "alwaysOutputData": true,
+      "id": "3310a0f2-f956-474a-8a35-2270ad4866a3"
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "latitude",
+              "value": "-23.5505"
+            },
+            {
+              "name": "longitude",
+              "value": "-46.6333"
+            },
+            {
+              "name": "hourly",
+              "value": "temperature_2m,precipitation,precipitation_probability,weather_code"
+            },
+            {
+              "name": "current",
+              "value": "temperature_2m,precipitation,weather_code"
+            },
+            {
+              "name": "timezone",
+              "value": "America/Sao_Paulo"
+            },
+            {
+              "name": "forecast_days",
+              "value": "16"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "name": "[W03] Previsão horária SP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -800,
+        512
+      ],
+      "executeOnce": true,
+      "id": "d1ad12e8-8105-4b82-b1d8-96b0b34b25a1",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const atualizar=function(rows,weather,now){const h=weather?.hourly||{};\nconst live=rows.filter(r=>/^B-\\d+$/.test(r.briefing_id)&&Number(r.briefing_id.slice(2))>=564&&/-V\\d+$/.test(r.id));\nconst block=new Set(live.filter(r=>r.status==='TESTE'||r.decisao==='AVALIACAO'||/teste interno|sem envio/i.test(r.campanha)).map(r=>r.briefing_id));\nlet out=[];for(const r of live){if(block.has(r.briefing_id)||r.revisao_tecnica!=='APTA'||!['APROVADO','EM_APROVACAO_EMAIL','PENDENTE','RESERVA'].includes(r.decisao)||!['CHUVA','SEM_CHUVA','INSTITUCIONAL','CALOR','FRIO'].includes(r.contexto))continue;\nconst fim=Date.parse(r.fim);\nif(!Number.isFinite(fim))continue;\nlet next={id:r.id,status:r.status,clima:r.clima,clima_fonte:r.clima_fonte,fonte_clima:r.fonte_clima,temperatura_c:r.temperatura_c,probabilidade_chuva:r.probabilidade_chuva,precipitacao_mm:r.precipitacao_mm,codigo_wmo:r.codigo_wmo};\nif(fim<=now){next.status='ENCERRADO'}else{const at=h.time?.indexOf(String(r.inicio).slice(0,13)+':00')??-1;\nconst temp=h.temperature_2m?.[at],mm=h.precipitation?.[at],prob=h.precipitation_probability?.[at],wmo=h.weather_code?.[at];\nif(at<0||![temp,mm,prob,wmo].every(Number.isFinite)){next.status='AGUARDA_CLIMA';next.clima='SEM PREVISÃO';next.clima_fonte=next.fonte_clima='indisponivel'}else{const wet=mm>0||prob>=50||[51,53,55,56,57,61,63,65,66,67,71,73,75,77,80,81,82,85,86,95,96,99].includes(wmo);\nconst key=wet?'CHUVA':'SEM_CHUVA';\nlet match=r.contexto===key||r.contexto==='INSTITUCIONAL';\nif(r.contexto==='CALOR'||r.contexto==='FRIO'){if(r.clima==='PENDENTE'||r.clima==='SEM PREVISÃO')continue;match=!wet&&(r.contexto==='CALOR'?temp>=30:temp<=15)}Object.assign(next,{temperatura_c:temp,precipitacao_mm:mm,probabilidade_chuva:prob,codigo_wmo:wmo,clima:wet?'CHUVA':temp>=30?'CALOR':temp<=15?'FRIO':'SEM_CHUVA',clima_fonte:'open-meteo',fonte_clima:'open-meteo'});next.status=!match?'RESERVA':r.decisao==='APROVADO'?(r.aprovador&&r.aprovado_em?'ATIVO':'SUSPENSO'):'PLANEJADO'}}if(Object.keys(next).some(k=>String(next[k]??'')!==String(r[k]??'').replace(/^(\\d+),(\\d+)$/,'$1.$2')))out.push(next)}return out};\n\nconst planejar=(rows,weather,now,briefs)=>{\nconst periodos=new Map();\nfor(const b of briefs){try{\nconst j=JSON.parse(String(b.briefing).split('\\x60\\x60\\x60json')[1].split('\\x60\\x60\\x60')[0]);\nif(!/s[aã]o paulo/i.test(j.localizacao||''))continue;\nconst p=String(j.periodo||'');const dates=[...p.matchAll(/(\\d\\d)\\/(\\d\\d)\\/(\\d{4})/g)].map(m=>m[3]+'-'+m[2]+'-'+m[1]);\nconst horas=[...p.matchAll(/\\b([01]?\\d|2[0-3])(?:h(?:00)?|:00)\\b/gi)].map(m=>m[1].padStart(2,'0'));\nif(dates.length===2&&horas.length&&!/úteis|segunda|terça|quarta|quinta|sexta|sábado|domingo|exceto/i.test(p))periodos.set(b.id,{de:dates[0],ate:dates[1],horas});\n}catch{}}\nconst updates=new Map(atualizar(rows,weather,now).map(x=>[x.id,x]));\nconst busy=rows.filter(r=>!['REPROVADO','ENCERRADO','TESTE','AVALIACAO'].includes(r.status)&&!['REJEITADO','AVALIACAO'].includes(r.decisao)).map(r=>({painel:r.painel,a:Date.parse(r.inicio),z:Date.parse(r.fim)}));\nconst hrs=weather.hourly?.time||[];\nfor(const r of rows){const period=periodos.get(r.briefing_id);if(!period||r.decisao!=='RESERVA'||r.revisao_tecnica!=='APTA'||!['RESERVA','AGUARDA_CLIMA','PLANEJADO','ENCERRADO'].includes(r.status)||!/^SP-/.test(r.painel)||!/-V\\d+$/.test(r.id)||!(Number(r.briefing_id.slice(2))>=564))continue;\nif(rows.some(t=>t.briefing_id===r.briefing_id&&(['TESTE','AVALIACAO'].includes(t.status)||t.decisao==='AVALIACAO'||/teste interno|sem envio/i.test(t.campanha))))continue;\nconst current=updates.get(r.id)||r;const dur=Date.parse(r.fim)-Date.parse(r.inicio);if(!(dur>0&&dur<=3600000))continue;\nconst dia=r.inicio.slice(0,10);if(dia<period.de||dia>period.ate)continue;\nif(current.status==='PLANEJADO'&&Date.parse(r.inicio)>now)continue;\nconst text=[r.headline,r.texto,r.cta].join(' ');const am=/manhã|matinal|comece.*dia|amanhecer/i.test(text),pm=/tarde|anoitecer|fim do dia|noite/i.test(text);\nlet chosen=false;\nfor(const t of hrs){const day=t.slice(0,10),hour=t.slice(11,13);if(day<=dia||day>period.ate||!t.endsWith(':00')||!period.horas.includes(hour)||(am&&+hour>=12)||(pm&&+hour<12))continue;\nconst inicio=t+':00-03:00',a=Date.parse(inicio),z=a+dur;if(a<=now||busy.some(b=>b.painel===r.painel&&a<b.z&&z>b.a))continue;\nconst fim=new Date(z-10800000).toISOString().slice(0,19)+'-03:00';\nconst future={...r,inicio,fim,status:'RESERVA'};const updated=atualizar([future],weather,now)[0];if(updated?.status!=='PLANEJADO')continue;\nupdates.set(r.id,{...updated,inicio,fim});busy.push({painel:r.painel,a,z});chosen=true;break;\n}\nif(!chosen&&Date.parse(r.inicio)<=now){const last=Date.parse(period.ate+'T'+[...period.horas].sort().at(-1)+':00:00-03:00')+dur;updates.set(r.id,{...current,status:now>=last?'ENCERRADO':'RESERVA'});}\n}\nreturn rows.filter(r=>updates.has(r.id)).map(r=>({inicio:r.inicio,fim:r.fim,...updates.get(r.id)}));};\nconst rows=$('[W03] Ler janelas').all().map(i=>i.json);\nconst result=planejar(rows,$('[W03] Previsão horária SP').first().json,Date.now(),$input.all().map(i=>i.json));\nreturn result.length?result.map(json=>({json})):[{json:{sem_mudanca:true}}];"
+      },
+      "name": "[W03] Reconciliar janelas",
+      "position": [
+        -288,
+        512
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "d85d2c26-258d-4cf4-af89-9d961001e412"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "ID_PLANILHA",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Grade Contextual",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "status": "={{ $json.status }}",
+            "clima": "={{ $json.clima }}",
+            "clima_fonte": "={{ $json.clima_fonte }}",
+            "fonte_clima": "={{ $json.fonte_clima }}",
+            "temperatura_c": "={{ $json.temperatura_c }}",
+            "precipitacao_mm": "={{ $json.precipitacao_mm }}",
+            "probabilidade_chuva": "={{ $json.probabilidade_chuva }}",
+            "codigo_wmo": "={{ $json.codigo_wmo }}",
+            "inicio": "={{ $json.inicio }}",
+            "fim": "={{ $json.fim }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "briefing_id",
+              "displayName": "briefing_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "campanha",
+              "displayName": "campanha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "painel",
+              "displayName": "painel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ambiente",
+              "displayName": "ambiente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "inicio",
+              "displayName": "inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fim",
+              "displayName": "fim",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "clima",
+              "displayName": "clima",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "clima_fonte",
+              "displayName": "clima_fonte",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "temperatura_c",
+              "displayName": "temperatura_c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "precipitacao_mm",
+              "displayName": "precipitacao_mm",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "probabilidade_chuva",
+              "displayName": "probabilidade_chuva",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "codigo_wmo",
+              "displayName": "codigo_wmo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "palavras",
+              "displayName": "palavras",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "max_palavras",
+              "displayName": "max_palavras",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "leitura_s",
+              "displayName": "leitura_s",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "duracao_s",
+              "displayName": "duracao_s",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "parecer",
+              "displayName": "parecer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "revisao_tecnica",
+              "displayName": "revisao_tecnica",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "decisao",
+              "displayName": "decisao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "aprovador",
+              "displayName": "aprovador",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "aprovado_em",
+              "displayName": "aprovado_em",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "contexto",
+              "displayName": "contexto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "headline",
+              "displayName": "headline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "cta",
+              "displayName": "cta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "fonte_clima",
+              "displayName": "fonte_clima",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tentativas",
+              "displayName": "tentativas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        192,
+        688
+      ],
+      "name": "[W03] Atualizar clima e disponibilidade",
+      "id": "c627e3a7-508c-4273-99b7-9812095e0700"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{lote:''}}];"
+      },
+      "name": "[W03] Retomar após clima",
+      "position": [
+        432,
+        480
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "d4402095-aed8-4603-a294-a68ccf742d3b"
+    },
+    {
+      "parameters": {
+        "jsCode": "const id=$input.first().json.briefing_id;\nif(!/^B-\\d+$/.test(id||''))throw Error('Briefing obrigatório');\nreturn [{json:{lote:id}}];"
+      },
+      "name": "[W03] Identificar lote",
+      "position": [
+        -1056,
+        -48
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "8c87ac2e-4174-46a3-88f3-a254d5a94ac2"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "ID_PLANILHA",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Fila de envios"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "peca",
+              "displayName": "peca",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lote",
+              "displayName": "lote",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "registro",
+              "displayName": "registro",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "execucao",
+              "displayName": "execucao",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "resultado",
+              "displayName": "resultado",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "value": {
+            "peca": "={{ $json.id }}",
+            "lote": "={{ $json.briefing_id }}",
+            "registro": "={{ $now.setZone('America/Sao_Paulo').toISO() }}",
+            "execucao": "={{ 'E'+$execution.id }}",
+            "resultado": "RESERVADO"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        848,
+        -16
+      ],
+      "name": "[W03] Reservar envio",
+      "id": "fe3c2c82-01b8-4515-bee4-822e6dfbcdbc"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "ID_PLANILHA",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Fila de envios"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "peca",
+              "lookupValue": "={{ $('[W03] Selecionar próxima peça').first().json.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1072,
+        -16
+      ],
+      "name": "[W03] Verificar reserva",
+      "id": "26f8b007-fecb-4197-a33f-e63fad0b4ccf"
+    },
+    {
+      "parameters": {
+        "jsCode": "const p=$('[W03] Selecionar próxima peça').first().json;\nconst first=$input.all().map(i=>i.json).filter(v=>v.peca===p.id).sort((a,b)=>Number(a.row_number)-Number(b.row_number))[0];\nif(!first)throw Error('Não foi possível validar o envio');\nif(first.execucao!=='E'+$execution.id)return [];\nreturn p.versoes.map(json=>({json}));"
+      },
+      "name": "[W03] Somente o primeiro envio",
+      "position": [
+        1312,
+        -16
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "b5c1fad4-d0a9-46e9-bb27-c88252e66da6"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "ID_PLANILHA",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Fila de envios",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "execucao": "={{ 'E'+$execution.id }}",
+            "resultado": "ENVIADO"
+          },
+          "matchingColumns": [
+            "execucao"
+          ],
+          "schema": [
+            {
+              "id": "peca",
+              "displayName": "peca",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lote",
+              "displayName": "lote",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "registro",
+              "displayName": "registro",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "execucao",
+              "displayName": "execucao",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "resultado",
+              "displayName": "resultado",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2480,
+        -48
+      ],
+      "name": "[W03] Confirmar envio",
+      "executeOnce": true,
+      "id": "83409bb6-a329-4f8f-85fd-ebc3dd2efe89"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "3b1aebd9-4b39-4cf3-af3b-1a27cb325be2",
+              "leftValue": "={{ $json.sem_mudanca === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -64,
+        512
+      ],
+      "name": "[W03] Sem diferenças?",
+      "id": "869b333a-d91a-4bc6-a46d-6a40bb362cd9"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ID_PLANILHA"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Briefings"
+        },
+        "options": {}
+      },
+      "name": "[W03] Ler períodos aprovados",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -544,
+        512
+      ],
+      "alwaysOutputData": true,
+      "id": "3364032e-b2e5-4c2c-a563-f89599ff14f3"
     }
-   },
-   "name": "[W03] Registrar decisão e grade",
-   "type": "n8n-nodes-base.googleSheets",
-   "typeVersion": 4.7,
-   "position": [
-    1776,
-    400
-   ],
-   "id": "fbfbc9d4-3abb-453b-b0bd-6063610ff8d7",
-   "credentials": {
-    "googleSheetsOAuth2Api": {
-     "id": "4TIIJF0B7zuVWzzG",
-     "name": "Google Sheets account"
+  ],
+  "connections": {
+    "[W03] Iniciar aprovação": {
+      "main": [
+        [
+          {
+            "node": "[W03] Identificar lote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[W03] Ler fila": {
+      "main": [
+        [
+          {
+            "node": "[W03] Selecionar próxima peça",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[W03] Selecionar próxima peça": {
+      "main": [
+        [
+          {
+            "node": "[W03] Sem peça elegível?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[W03] Marcar aguardando resposta": {
+      "main": [
+        [
+          {
+            "node": "[W03] Preparar envios de aprovação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[W03] Preparar envios de aprovação": {
+      "main": [
+        [
+          {
+            "node": "[W03] Enviar e-mail de aprovação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[W03] Enviar e-mail de aprovação": {
+      "main": [
+        [
+          {
+            "node": "[W03] Confirmar envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[W03] Sem peça elegível?": {
+      "main": [
+        [
+          {
+            "node": "[W03] Informar pendência",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[W03] Reservar envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[W03] Revisar a cada hora": {
+      "main": [
+        [
+          {
+            "node": "[W03] Ler janelas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[W03] Ler janelas": {
+      "main": [
+        [
+          {
+            "node": "[W03] Previsão horária SP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[W03] Previsão horária SP": {
+      "main": [
+        [
+          {
+            "node": "[W03] Ler períodos aprovados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[W03] Reconciliar janelas": {
+      "main": [
+        [
+          {
+            "node": "[W03] Sem diferenças?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[W03] Atualizar clima e disponibilidade": {
+      "main": [
+        [
+          {
+            "node": "[W03] Retomar após clima",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[W03] Retomar após clima": {
+      "main": [
+        [
+          {
+            "node": "[W03] Ler fila",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[W03] Identificar lote": {
+      "main": [
+        [
+          {
+            "node": "[W03] Ler fila",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[W03] Reservar envio": {
+      "main": [
+        [
+          {
+            "node": "[W03] Verificar reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[W03] Verificar reserva": {
+      "main": [
+        [
+          {
+            "node": "[W03] Somente o primeiro envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[W03] Somente o primeiro envio": {
+      "main": [
+        [
+          {
+            "node": "[W03] Marcar aguardando resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[W03] Confirmar envio": {
+      "main": [
+        [
+          {
+            "node": "[W03] Retornar peça enviada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[W03] Sem diferenças?": {
+      "main": [
+        [
+          {
+            "node": "[W03] Retomar após clima",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[W03] Atualizar clima e disponibilidade",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[W03] Ler períodos aprovados": {
+      "main": [
+        [
+          {
+            "node": "[W03] Reconciliar janelas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
-   }
   },
-  {
-   "parameters": {
-    "content": "# W03 — Aprovação e Grade Contextual\n\n1 peça por execução (sendAndWait suspende até a resposta do e-mail). Fonte única: aba **Grade Contextual**. Regra de ouro: só `APTA` + `APROVADO` + janela válida vira `ATIVO`. Sem trava global — peças `EM_APROVACAO_EMAIL` são apenas ignoradas na seleção."
-   },
-   "name": "Sticky Note — W03",
-   "type": "n8n-nodes-base.stickyNote",
-   "typeVersion": 1,
-   "position": [
-    240,
-    80
-   ],
-   "id": "e091c78a-fc27-403d-a831-3683a7df3502"
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "ID_W00",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   }
- ],
- "connections": {
-  "[W03] Iniciar aprovação": {
-   "main": [
-    [
-     {
-      "node": "[W03] Ler fila",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "[W03] Ler fila": {
-   "main": [
-    [
-     {
-      "node": "[W03] Selecionar próxima peça",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "[W03] Selecionar próxima peça": {
-   "main": [
-    [
-     {
-      "node": "[W03] Marcar aguardando resposta",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "[W03] Marcar aguardando resposta": {
-   "main": [
-    [
-     {
-      "node": "[W03] Enviar e aguardar decisão",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "[W03] Enviar e aguardar decisão": {
-   "main": [
-    [
-     {
-      "node": "[W03] Preparar resultado e atualizar grade",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "[W03] Preparar resultado e atualizar grade": {
-   "main": [
-    [
-     {
-      "node": "[W03] Registrar decisão e grade",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  }
- },
- "active": false,
- "settings": {
-  "executionOrder": "v1"
- },
- "pinData": {}
 }

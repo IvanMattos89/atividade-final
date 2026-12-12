@@ -1,0 +1,130 @@
+{
+  "Briefings": {
+    "A1": [
+      "id",
+      "briefing",
+      "latitude",
+      "longitude"
+    ],
+    "A2": ""
+  },
+  "Grade Contextual": {
+    "A1": [
+      "id",
+      "briefing_id",
+      "campanha",
+      "painel",
+      "ambiente",
+      "inicio",
+      "fim",
+      "clima",
+      "clima_fonte",
+      "temperatura_c",
+      "precipitacao_mm",
+      "probabilidade_chuva",
+      "codigo_wmo",
+      "palavras",
+      "max_palavras",
+      "leitura_s",
+      "duracao_s",
+      "texto",
+      "parecer",
+      "revisao_tecnica",
+      "decisao",
+      "aprovador",
+      "aprovado_em",
+      "status",
+      "contexto",
+      "headline",
+      "cta",
+      "fonte_clima",
+      "tentativas"
+    ],
+    "A2": ""
+  },
+  "Marcas": {
+    "A1": [
+      "marca",
+      "segmento",
+      "produto",
+      "tom_de_voz",
+      "restricoes"
+    ],
+    "A2": ""
+  },
+  "Decisões DOOH": {
+    "A1": [
+      "peca",
+      "decisao",
+      "aprovador",
+      "recebido_em",
+      "execucao"
+    ],
+    "A2": ""
+  },
+  "Rascunhos": {
+    "A1": [
+      "sessao",
+      "id",
+      "briefing"
+    ],
+    "A2": ""
+  },
+  "Fila de envios": {
+    "A1": [
+      "peca",
+      "lote",
+      "registro",
+      "execucao",
+      "resultado"
+    ],
+    "A2": ""
+  },
+  "Veiculação aprovada": {
+    "A1": [
+      "ID da peça",
+      "Campanha",
+      "Tela",
+      "Ambiente",
+      "Início (SP)",
+      "Fim (SP)",
+      "Clima",
+      "Título",
+      "Texto",
+      "CTA",
+      "Aprovação"
+    ],
+    "A2": "=LET(relogio;NOW();anoatual;YEAR(relogio);marco;DATE(anoatual;3;8);novembro;DATE(anoatual;11;1);horasp;relogio+IF(AND(relogio>=marco+MOD(1-WEEKDAY(marco);7)+TIME(2;0;0);relogio<novembro+MOD(1-WEEKDAY(novembro);7)+TIME(2;0;0));4;5)/24;corte;TEXT(horasp;\"yyyy-mm-dd\")&\"T\"&TEXT(horasp;\"HH:mm:ss\")&\"-03:00\";IFNA(QUERY('Grade Contextual'!A2:AC;\"select A,C,D,E,F,G,H,Z,R,AA,W where T='APTA' and U='APROVADO' and X='ATIVO' and V is not null and W is not null and R is not null and N<=O and P<=Q and G is not null and G > '\"&corte&\"' order by F asc\";0);\"Sem peças vigentes ou futuras\"))"
+  },
+  "Histórico de veiculação": {
+    "A1": [
+      "ID da peça",
+      "Campanha",
+      "Tela",
+      "Ambiente",
+      "Início (SP)",
+      "Fim (SP)",
+      "Clima",
+      "Título",
+      "Texto",
+      "CTA",
+      "Aprovação"
+    ],
+    "A2": "=LET(relogio;NOW();anoatual;YEAR(relogio);marco;DATE(anoatual;3;8);novembro;DATE(anoatual;11;1);horasp;relogio+IF(AND(relogio>=marco+MOD(1-WEEKDAY(marco);7)+TIME(2;0;0);relogio<novembro+MOD(1-WEEKDAY(novembro);7)+TIME(2;0;0));4;5)/24;corte;TEXT(horasp;\"yyyy-mm-dd\")&\"T\"&TEXT(horasp;\"HH:mm:ss\")&\"-03:00\";IFNA(QUERY('Grade Contextual'!A2:AC;\"select A,C,D,E,F,G,H,Z,R,AA,W where T='APTA' and U='APROVADO' and (X='ATIVO' or X='ENCERRADO') and V is not null and W is not null and R is not null and N<=O and P<=Q and G is not null and G <= '\"&corte&\"' order by F desc\";0);\"Sem peças encerradas\"))"
+  },
+  "IRIS ao vivo": {
+    "A1": [
+      "Campanha",
+      "Briefing",
+      "Peça",
+      "Ambiente",
+      "Início (SP)",
+      "Cenário",
+      "Previsão",
+      "Decisão",
+      "Grade",
+      "Registrada em"
+    ],
+    "A2": "=IFERROR(QUERY('Grade Contextual'!A2:AC;\"select C,B,A,E,F,Y,H,U,X,W where B matches 'B-[0-9]+' and A contains '-V' and X <> 'TESTE' and U <> 'AVALIACAO' order by B desc, W desc, F asc\";0);\"Sem campanhas\")"
+  }
+}

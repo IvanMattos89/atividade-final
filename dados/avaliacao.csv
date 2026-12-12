@@ -1,0 +1,11 @@
+Peça,Marca,Ambiente,Hora • cenário,Título,Texto,Chamada,Decisão
+A-V01,Brisa Paulista,Shopping,09:00 • chuva,Café quente na chuva,Aproveite a chuva com um espresso e bolo.,Visite a cafeteria,Aprovo sem reescrita
+A-V03,Brisa Paulista,Varejo,09:00 • chuva,Manhã de chuva,Comece o dia com coado fresco.,Visite a cafeteria,Aprovo sem reescrita
+A-V06,Brisa Paulista,Metrô,17:00 • chuva,Parada para o café,Entre e peça um espresso.,Visite a cafeteria,Aprovo sem reescrita
+A-V08,Brisa Paulista,Shopping,17:00 • sem chuva,Aroma de bolo fresco,Bolo de fubá saindo para acompanhar seu espresso.,Visite a cafeteria,Aprovo sem reescrita
+A-V10,Brisa Paulista,Varejo,17:00 • sem chuva,Fim de expediente,Relaxe com um bom café.,Visite a cafeteria,Aprovo sem reescrita
+B-V01,Passo Urbano,Shopping,09:00 • chuva,Cores para a chuva,Caminhe com leveza mesmo com o dia chuvoso na capital.,Conheça a coleção,Aprovo sem reescrita
+B-V03,Passo Urbano,Varejo,09:00 • chuva,Tons na garoa,Passe na loja e escolha seu tênis colorido hoje.,Conheça a coleção,Aprovo sem reescrita
+B-V05,Passo Urbano,Metrô,09:00 • chuva,Vai encarar a chuva?,Vá de tênis colorido.,Conheça a coleção,Aprovo sem reescrita
+B-V10,Passo Urbano,Varejo,17:00 • sem chuva,Pausa na rotina,Passe na loja e conheça nossos tênis coloridos.,Conheça a coleção,Aprovo sem reescrita
+B-V11,Passo Urbano,Metrô,09:00 • sem chuva,Novo visual,Descubra a moda urbana.,Conheça a coleção,Rejeito

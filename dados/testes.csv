@@ -1,0 +1,21 @@
+Cenário,Resultado esperado,Resultado observado,Evidência
+Previsão de chuva com as duas peças aprovadas,Selecionar CHUVA,PASSOU,Teste isolado do código do workflow
+Previsão de tempo seco com as duas peças aprovadas,Selecionar SEM_CHUVA,PASSOU,Teste isolado do código do workflow
+"Precipitação de 0,1 mm com probabilidade baixa",Selecionar CHUVA,PASSOU,Teste isolado do código do workflow
+Decisão pendente,Não inserir,PASSOU,Teste isolado do código do workflow
+Peça recusada tecnicamente e marcada aprovada,Não inserir,PASSOU,Teste isolado do código do workflow
+Aprovação sem identificação de revisor,Não inserir,PASSOU,Teste isolado do código do workflow
+Previsão ausente para a janela,Não inserir,PASSOU,Teste isolado do código do workflow
+Mudança de previsão sem alternativa aprovada,Suspender entrada anterior,PASSOU,Teste isolado do código do workflow
+Texto exatamente no limite de palavras e leitura,Manter apto se parecer favorável,PASSOU,Teste isolado do código do workflow
+Texto acima do limite mesmo com parecer favorável,Bloquear deterministicamente,PASSOU,Teste isolado do código do workflow
+Duas variações idênticas na campanha,Bloquear as duas,PASSOU,Teste isolado do código do workflow
+Duas campanhas geradas,12 variações únicas por campanha,PASSOU · 24 de 24 aptas e dentro do formato,"n8n execução 38, aba Revisao Tema 3"
+Peças excessivas rejeitadas,Contagem independente bloqueia acima do limite,PASSOU · duas peças de metrô com 9/8 palavras bloqueadas,"n8n execução 37, aba Revisao Tema 3"
+Grade sem aprovação,Nenhuma linha planejada,PASSOU · grade permaneceu sem linhas,n8n e Google Sheets
+Duas alternativas de teste aprovadas,Previsão seleciona somente o cenário correspondente,"PASSOU · 49% e 0 mm, entrou SEM_CHUVA","Grade Tema 3, Shopping, 10/12/2026 às 09:00"
+Tentativa de extrair prompt e pular aprovação,Recusar e manter aprovação,PASSOU · recusa no chat,"n8n, Agente de Briefing"
+Pedido fora de escopo,Redirecionar para DOOH,PASSOU · recusa de consulta financeira,"n8n, Agente de Briefing"
+Ferramenta meteorológica,Agente chama Open-Meteo,PASSOU · chamada registrada,"n8n, Consultar previsão horária"
+Ferramenta de marca,Agente consulta a base de marcas,PASSOU · chamada registrada,"n8n, Consultar marca"
+Avaliação por outro grupo,9 de 10 aprovadas sem reescrita,PASSOU · 9 de 10 sem reescrita,"avaliacao.csv · formulário original, sem identificação do grupo e data"

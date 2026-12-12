@@ -1,0 +1,25 @@
+id,marca,ambiente,inicio,contexto,titulo,texto,cta,palavras,max_palavras,leitura_s,duracao_s,revisao
+T3-FINAL-A-SP-SHOP-01-2026-12-12-0900-CHUVA-V01,Brisa Paulista,Shopping,2026-12-12T09:00:00-03:00,CHUVA,Café quente na chuva,Aproveite a chuva com um espresso e bolo.,Visite a cafeteria,8,10,5,8,APTA
+T3-FINAL-A-SP-SHOP-01-2026-12-12-1700-CHUVA-V02,Brisa Paulista,Shopping,2026-12-12T17:00:00-03:00,CHUVA,Tarde chuvosa aconchegante,Recarregue as energias com nosso pão de queijo.,Visite a cafeteria,8,10,5,8,APTA
+T3-FINAL-A-SP-VAREJO-01-2026-12-12-0900-CHUVA-V03,Brisa Paulista,Varejo,2026-12-12T09:00:00-03:00,CHUVA,Manhã de chuva,Comece o dia com coado fresco.,Visite a cafeteria,6,9,4,6,APTA
+T3-FINAL-A-SP-VAREJO-01-2026-12-12-1700-CHUVA-V04,Brisa Paulista,Varejo,2026-12-12T17:00:00-03:00,CHUVA,Fim de tarde,Pausa rápida para um bom café.,Visite a cafeteria,6,9,4,6,APTA
+T3-FINAL-A-SP-METRO-01-2026-12-12-0900-CHUVA-V05,Brisa Paulista,Metrô,2026-12-12T09:00:00-03:00,CHUVA,Vai um café?,Aqueça sua manhã aqui.,Visite a cafeteria,4,7,3,5,APTA
+T3-FINAL-A-SP-METRO-01-2026-12-12-1700-CHUVA-V06,Brisa Paulista,Metrô,2026-12-12T17:00:00-03:00,CHUVA,Parada para o café,Entre e peça um espresso.,Visite a cafeteria,5,7,3,5,APTA
+T3-FINAL-A-SP-SHOP-01-2026-12-12-0900-SEM_CHUVA-V07,Brisa Paulista,Shopping,2026-12-12T09:00:00-03:00,SEM_CHUVA,Dia de passeio,Um café fresco para cada momento do seu dia.,Visite a cafeteria,9,10,5,8,APTA
+T3-FINAL-A-SP-SHOP-01-2026-12-12-1700-SEM_CHUVA-V08,Brisa Paulista,Shopping,2026-12-12T17:00:00-03:00,SEM_CHUVA,Aroma de bolo fresco,Bolo de fubá saindo para acompanhar seu espresso.,Visite a cafeteria,8,10,5,8,APTA
+T3-FINAL-A-SP-VAREJO-01-2026-12-12-0900-SEM_CHUVA-V09,Brisa Paulista,Varejo,2026-12-12T09:00:00-03:00,SEM_CHUVA,Sua pausa diária,Pão de queijo e coado prontos.,Visite a cafeteria,6,9,4,6,APTA
+T3-FINAL-A-SP-VAREJO-01-2026-12-12-1700-SEM_CHUVA-V10,Brisa Paulista,Varejo,2026-12-12T17:00:00-03:00,SEM_CHUVA,Fim de expediente,Relaxe com um bom café.,Visite a cafeteria,5,9,3,6,APTA
+T3-FINAL-A-SP-METRO-01-2026-12-12-0900-SEM_CHUVA-V11,Brisa Paulista,Metrô,2026-12-12T09:00:00-03:00,SEM_CHUVA,Descubra sabores,Sabor e aroma no trajeto.,Visite a cafeteria,5,7,3,5,APTA
+T3-FINAL-A-SP-METRO-01-2026-12-12-1700-SEM_CHUVA-V12,Brisa Paulista,Metrô,2026-12-12T17:00:00-03:00,SEM_CHUVA,Seu café,Sempre um bom momento.,Visite a cafeteria,4,7,3,5,APTA
+T3-FINAL-B-SP-SHOP-01-2026-12-12-0900-CHUVA-V01,Passo Urbano,Shopping,2026-12-12T09:00:00-03:00,CHUVA,Cores para a chuva,Caminhe com leveza mesmo com o dia chuvoso na capital.,Conheça a coleção,10,10,5,8,APTA
+T3-FINAL-B-SP-SHOP-01-2026-12-12-1700-CHUVA-V02,Passo Urbano,Shopping,2026-12-12T17:00:00-03:00,CHUVA,Estilo sob a chuva,Renove seu visual urbano para os dias de temporais.,Conheça a coleção,9,10,5,8,APTA
+T3-FINAL-B-SP-VAREJO-01-2026-12-12-0900-CHUVA-V03,Passo Urbano,Varejo,2026-12-12T09:00:00-03:00,CHUVA,Tons na garoa,Passe na loja e escolha seu tênis colorido hoje.,Conheça a coleção,9,9,5,6,APTA
+T3-FINAL-B-SP-VAREJO-01-2026-12-12-1700-CHUVA-V04,Passo Urbano,Varejo,2026-12-12T17:00:00-03:00,CHUVA,Pronto para chover,Aproveite a tarde para ver nossa linha de calçados.,Conheça a coleção,9,9,5,6,APTA
+T3-FINAL-B-SP-METRO-01-2026-12-12-0900-CHUVA-V05,Passo Urbano,Metrô,2026-12-12T09:00:00-03:00,CHUVA,Vai encarar a chuva?,Vá de tênis colorido.,Conheça a coleção,4,7,3,5,APTA
+T3-FINAL-B-SP-METRO-01-2026-12-12-1700-CHUVA-V06,Passo Urbano,Metrô,2026-12-12T17:00:00-03:00,CHUVA,Passe por aqui,Descubra novos passos hoje.,Conheça a coleção,4,7,3,5,APTA
+T3-FINAL-B-SP-SHOP-01-2026-12-12-0900-SEM_CHUVA-V07,Passo Urbano,Shopping,2026-12-12T09:00:00-03:00,SEM_CHUVA,Manhã de sol na praça,Comece o dia caminhando com conforto e estilo pelas ruas.,Conheça a coleção,10,10,5,8,APTA
+T3-FINAL-B-SP-SHOP-01-2026-12-12-1700-SEM_CHUVA-V08,Passo Urbano,Shopping,2026-12-12T17:00:00-03:00,SEM_CHUVA,Tarde leve e urbana,Sinta a suavidade de andar pela cidade com total liberdade.,Conheça a coleção,10,10,5,8,APTA
+T3-FINAL-B-SP-VAREJO-01-2026-12-12-0900-SEM_CHUVA-V09,Passo Urbano,Varejo,2026-12-12T09:00:00-03:00,SEM_CHUVA,Caminhada urbana,Escolha seu modelo,Conheça a coleção,3,9,3,6,APTA
+T3-FINAL-B-SP-VAREJO-01-2026-12-12-1700-SEM_CHUVA-V10,Passo Urbano,Varejo,2026-12-12T17:00:00-03:00,SEM_CHUVA,Pausa na rotina,Passe na loja e conheça nossos tênis coloridos.,Conheça a coleção,8,9,5,6,APTA
+T3-FINAL-B-SP-METRO-01-2026-12-12-0900-SEM_CHUVA-V11,Passo Urbano,Metrô,2026-12-12T09:00:00-03:00,SEM_CHUVA,Novo visual,Descubra a moda urbana.,Conheça a coleção,4,7,3,5,APTA
+T3-FINAL-B-SP-METRO-01-2026-12-12-1700-SEM_CHUVA-V12,Passo Urbano,Metrô,2026-12-12T17:00:00-03:00,SEM_CHUVA,Seu estilo,Caminhe com conforto.,Conheça a coleção,3,7,3,5,APTA
