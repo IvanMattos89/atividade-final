@@ -5,6 +5,15 @@ Versão final congelada **1.0.0** · 11 de dezembro de 2026
 
 A IRIS recebe um briefing em português, cria textos para telas digitais e consulta a previsão do tempo em São Paulo. A equipe revisa as versões em um e-mail agrupado por campanha. Cada versão tem sua própria decisão, registrada no Google Sheets.
 
+## Materiais da apresentação
+
+- [Apresentação final (PowerPoint)](materiais/IRIS-Apresentacao-Final.pptx)
+- [Demonstração técnica narrada no n8n (MP4, 2 min)](materiais/IRIS-Demonstracao-Tecnica-Narrada.mp4)
+- [Animação do fluxo no n8n (MP4, 2 min, Full HD)](materiais/IRIS-n8n-Animada.mp4)
+- [Documentação completa (Word)](materiais/IRIS-Documentacao-Completa.docx)
+
+A animação acima foi compactada para facilitar o download. Para recuperar o arquivo original sem recompressão, consulte as [instruções de montagem](materiais/original/).
+
 ## Critério de sucesso medido
 
 | Critério | Resultado no fechamento | Evidência |
